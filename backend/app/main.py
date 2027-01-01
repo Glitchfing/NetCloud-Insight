@@ -9,6 +9,7 @@ from backend.app.cloud import get_cloud_metrics
 from backend.app.database.database import database_configured, initialize_database, test_database_connection
 from backend.app.incidents import create_incident, list_incidents, update_incident
 from backend.app.monitoring.collector import collect_and_store_network_metrics
+from backend.app.simulator import run_scenario
 from backend.app.monitoring.network import check_dns, check_http, check_ping, check_tcp, run_network_diagnostics
 
 app = FastAPI(title="NetCloud Insight API",
@@ -73,6 +74,14 @@ def http_monitor(url: str = Query(default="https://www.google.com",min_length=8)
     if not url.startswith(("http://","https://")):
         raise HTTPException(status_code=422,detail="URL must start with http:// or https://")
     return check_http(url=url)
+
+@app.post("/api/v1/simulations/{scenario}")
+def simulate_failure(scenario: str):
+    try:
+        return run_scenario(scenario)
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+
 
 @app.get("/api/v1/cloud/metrics")
 def cloud_metrics():
