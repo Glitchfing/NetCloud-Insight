@@ -12,5 +12,5 @@ def run_scenario(name):
         raise ValueError("Unknown scenario. Choose: "+", ".join(SCENARIOS))
     item=SCENARIOS[name].copy()
     description=item.pop("description")
-    saved=save_metric(**item,status=item["status"],details={"data_source":"simulated","scenario":name,"description":description})
+    saved=save_metric(**item,details={"data_source":"simulated","scenario":name,"description":description})
     return {"scenario":name,"data_source":"simulated","description":description,"persisted":saved,"measurement":item}
