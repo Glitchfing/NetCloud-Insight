@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from backend.app.analytics import get_analytics_summary, get_recent_metrics
+from backend.app.anomaly import evaluate_recent_metrics
 from backend.app.cloud import get_cloud_metrics
 from backend.app.database.database import database_configured, initialize_database, test_database_connection
 from backend.app.incidents import create_incident, list_incidents, update_incident
@@ -80,6 +81,11 @@ def cloud_metrics():
 @app.get("/api/v1/analytics/summary")
 def analytics_summary():
     return get_analytics_summary()
+
+@app.get("/api/v1/alerts/evaluate")
+def evaluate_alerts():
+    return evaluate_recent_metrics()
+
 
 @app.get("/api/v1/analytics/metrics")
 def recent_metrics(limit: int = Query(default=100,ge=1,le=1000)):
