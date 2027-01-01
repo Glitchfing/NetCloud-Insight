@@ -1,6 +1,10 @@
 from datetime import datetime, timezone
+from backend.app.database.database import test_database_connection
 
 from fastapi import FastAPI, Query
+
+
+
 
 from backend.app.monitoring.network import (
     check_dns,
@@ -64,3 +68,21 @@ def ping_monitor(
 @app.get("/api/v1/network/http")
 def http_monitor(url: str = Query(default="https://www.google.com", min_length=8)):
     return check_http(url=url)
+
+
+
+@app.get("/health/database")
+def database_health():
+    try:
+        database = test_database_connection()
+
+        return {
+            "status": "connected",
+            "database": database
+        }
+
+    except Exception as error:
+        return {
+            "status": "disconnected",
+            "error": str(error)
+        }
